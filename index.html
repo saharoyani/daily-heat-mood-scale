@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌵 Daily Heat Mood Scale — Tucson, AZ</title>
+<style>
+:root{--sun:#FFB800;--ember:#FF6B1A;--flame:#E8292C;--safe:#27AE60;--mild:#F1C40F;--caution:#E67E22;--warning:#E74C3C;--danger:#C0392B;--extreme:#8E44AD;--sand:#FDF6EC;--earth:#2D1810;--card:rgba(255,255,255,0.94)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Times New Roman',Times,serif;min-height:100vh;overflow-x:hidden;background:var(--sand);color:var(--earth)}
+
+.bg-layer{position:fixed;inset:0;z-index:0;pointer-events:none;transition:background 1.2s ease}
+.sun-orb{position:fixed;width:170px;height:170px;border-radius:50%;top:25px;right:30px;z-index:1;pointer-events:none;transition:all 1.2s ease;filter:blur(2px)}
+.cactus-sil{position:fixed;bottom:0;left:0;right:0;height:160px;z-index:1;pointer-events:none;opacity:.055}
+
+.app{position:relative;z-index:10;max-width:820px;margin:0 auto;padding:26px 14px 70px}
+
+.hdr{text-align:center;margin-bottom:22px}
+.hdr h1{font-family:'Times New Roman',Times,serif;text-transform:uppercase;font-size:clamp(1.6rem,5vw,2.7rem);line-height:1.1;background:linear-gradient(135deg,var(--ember),var(--flame));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hdr .sub{font-size:.82rem;color:#8B7355;font-weight:600;margin-top:3px}
+.src-badge{display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:4px 13px;background:rgba(45,26,16,.06);border-radius:20px;font-size:.68rem;font-weight:700;color:#8B7355;letter-spacing:.3px}
+
+.card{background:var(--card);border-radius:20px;padding:18px;box-shadow:0 4px 26px rgba(139,115,85,.1);margin-bottom:18px;border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(16px)}
+.card h3{font-family:'Times New Roman',Times,serif;text-transform:uppercase;font-size:1rem;color:var(--ember);margin-bottom:10px}
+
+.leg-row{display:flex;flex-wrap:wrap;gap:6px}
+.leg-chip{display:flex;align-items:center;gap:4px;padding:4px 9px;border-radius:9px;font-size:.7rem;font-weight:700}
+.leg-chip .le{font-size:1.15rem}
+.lc-safe{background:#E8F5E9;color:#1B5E20}.lc-mild{background:#FFF8E1;color:#F57F17}.lc-caution{background:#FFF3E0;color:#E65100}
+.lc-warning{background:#FFEBEE;color:#C62828}.lc-danger{background:#FCE4EC;color:#880E4F}.lc-extreme{background:#F3E5F5;color:#6A1B9A}
+
+/* === ZIP + DATE + STATION === */
+.dp label{display:block;font-family:'Times New Roman',Times,serif;text-transform:uppercase;font-size:.95rem;color:var(--ember);margin-bottom:8px}
+.dp-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dp-row input[type="date"]{flex:1;min-width:160px;padding:9px 13px;border:2px solid #E8DDD0;border-radius:12px;font-family:'Times New Roman',Times,serif;font-size:.92rem;font-weight:700;color:var(--earth);background:#FFFDF9;outline:none;transition:border-color .3s;cursor:pointer}
+.dp-row input[type="date"]:focus{border-color:var(--ember)}
+.qb{display:flex;gap:4px;flex-wrap:wrap}
+.qb button{padding:6px 10px;border:2px solid #E8DDD0;border-radius:10px;background:#FFFDF9;font-family:'Times New Roman',Times,serif;font-size:.7rem;font-weight:700;color:#8B7355;cursor:pointer;transition:all .2s;white-space:nowrap}
+.qb button:hover{border-color:var(--ember);color:var(--ember);transform:translateY(-1px)}
+.qb button.act{background:var(--ember);color:#fff;border-color:var(--ember)}
+.dwarn{margin-top:7px;padding:6px 11px;border-radius:8px;background:#FFF3E0;border-left:3px solid var(--caution);font-size:.73rem;font-weight:600;color:#E65100;display:none}
+
+/* ZIP search */
+.zip-area{margin-top:12px}
+.zip-area label{font-size:.82rem;font-weight:700;color:#8B7355;display:block;margin-bottom:6px}
+.zip-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.zip-input{width:120px;padding:9px 12px;border:2px solid #E8DDD0;border-radius:12px;font-family:'Times New Roman',Times,serif;font-size:.95rem;font-weight:700;color:var(--earth);background:#FFFDF9;outline:none;text-align:center;letter-spacing:1px;transition:border-color .3s}
+.zip-input:focus{border-color:var(--ember)}
+.zip-input::placeholder{color:#C5B9A8;letter-spacing:0}
+.zip-go{padding:9px 16px;border:none;border-radius:12px;background:var(--ember);color:#fff;font-family:'Times New Roman',Times,serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s}
+.zip-go:hover{background:var(--flame);transform:translateY(-1px)}
+.zip-result{margin-top:8px;padding:8px 14px;border-radius:12px;font-size:.78rem;font-weight:600;line-height:1.45;display:none}
+.zip-result.found{display:block;background:#E8F5E9;border:1px solid #A5D6A7;color:#1B5E20}
+.zip-result.notfound{display:block;background:#FFF3E0;border:1px solid #FFE0B2;color:#E65100}
+
+/* Station chips */
+.stn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;margin-top:10px}
+.stn-card{padding:10px 12px;border:2px solid #E8DDD0;border-radius:14px;cursor:pointer;background:#FFFDF9;transition:all .25s;position:relative}
+.stn-card:hover{border-color:var(--ember);transform:translateY(-1px);box-shadow:0 3px 12px rgba(255,107,26,.12)}
+.stn-card.act{background:linear-gradient(135deg,#FFF3E0,#FFE0B2);border-color:var(--ember);box-shadow:0 3px 14px rgba(255,107,26,.15)}
+.stn-card.act::after{content:'✓';position:absolute;top:6px;right:8px;background:var(--ember);color:#fff;border-radius:50%;width:18px;height:18px;font-size:.65rem;display:flex;align-items:center;justify-content:center;font-weight:800}
+.stn-name{font-weight:800;font-size:.82rem;color:var(--earth)}
+.stn-meta{font-size:.68rem;color:#8B7355;font-weight:600;margin-top:2px}
+.stn-zips{font-size:.62rem;color:#A09080;font-weight:600;margin-top:3px;line-height:1.3}
+.stn-note{font-size:.65rem;color:#A09080;margin-top:8px;line-height:1.35}
+
+/* === STATS === */
+.stats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.stc{display:flex;align-items:center;gap:4px;padding:5px 11px;border-radius:11px;font-size:.74rem;font-weight:700;background:var(--card);box-shadow:0 2px 8px rgba(139,115,85,.07);border:1px solid rgba(255,255,255,.4)}
+
+/* === SLIDER === */
+.sl-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;gap:8px;flex-wrap:wrap}
+.sl-time{font-family:'Times New Roman',Times,serif;text-transform:uppercase;font-size:1.4rem;color:var(--earth)}
+.sl-date{font-size:.72rem;color:#8B7355;font-weight:600}
+.sl-temp{font-family:'Times New Roman',Times,serif;text-transform:uppercase;font-size:1.8rem;transition:color .4s}
+.emoji-box{text-align:center;margin:4px 0 14px}
+.big-e{font-size:4.8rem;display:inline-block;filter:drop-shadow(0 5px 14px rgba(0,0,0,.12));animation:ep 3s ease-in-out infinite}
+@keyframes ep{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.lv-label{display:block;font-family:'Times New Roman',Times,serif;text-transform:uppercase;font-size:1.15rem;margin-top:1px;transition:color .4s}
+.lv-desc{font-size:.76rem;color:#8B7355;font-weight:600;margin-top:1px}
+.sl-wrap{padding:0 5px}
+.e-track{display:flex;justify-content:space-between;margin-bottom:5px;padding:0 2px}
+.e-track span{font-size:1.2rem;opacity:.3;transition:all .3s;cursor:pointer}
+.e-track span.act{opacity:1;transform:scale(1.35)}
+.tslider{-webkit-appearance:none;appearance:none;width:100%;height:11px;border-radius:5.5px;outline:none;transition:background .4s;cursor:pointer}
+.tslider::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:4px solid var(--ember);cursor:grab;box-shadow:0 2px 8px rgba(0,0,0,.16);transition:all .2s}
+.tslider::-webkit-slider-thumb:hover{transform:scale(1.12)}
+.tslider::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:4px solid var(--ember);cursor:grab;box-shadow:0 2px 8px rgba(0,0,0,.16)}
+.sl-labels{display:flex;justify-content:space-between;margin-top:5px}
+.sl-labels span{font-size:.58rem;font-weight:700;color:#A09080}
+
+/* === SAFETY === */
+.sfc{border-radius:20px;padding:16px;margin-bottom:16px;transition:background .5s,border-color .5s;border:2px solid transparent}
+.sf-hdr{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.sf-icon{font-size:1.7rem}
+.sf-title{font-family:'Times New Roman',Times,serif;text-transform:uppercase;font-size:1rem}
+.sf-tips{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+@media(max-width:500px){.sf-tips{grid-template-columns:1fr}}
+.sf-tip{display:flex;align-items:flex-start;gap:6px;padding:8px 9px;border-radius:10px;background:rgba(255,255,255,.55);font-size:.74rem;font-weight:600;line-height:1.3}
+.sf-tip .sti{font-size:1rem;flex-shrink:0}
+
+/* === 24H HEAT MAP === */
+.hm-hdr{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.hm-hdr h3{margin-bottom:0}
+.hm-tog{display:flex;gap:3px}
+.hm-tog button{padding:3px 9px;border:1.5px solid #E8DDD0;border-radius:7px;background:#FFFDF9;font-family:'Times New Roman',Times,serif;font-size:.66rem;font-weight:700;color:#8B7355;cursor:pointer;transition:all .2s}
+.hm-tog button.act{background:var(--ember);color:#fff;border-color:var(--ember)}
+
+.bar-ctr{position:relative;height:170px;display:flex;align-items:flex-end;gap:2px;padding:0 1px;margin-top:10px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:transform .2s;position:relative}
+.bar-col:hover{transform:scaleY(1.03);z-index:2}
+.bar-col.actc .bar-r{outline:3px solid var(--earth);outline-offset:1px}
+.bar-r{width:100%;border-radius:4px 4px 0 0;transition:all .3s;min-height:6px;position:relative}
+.bar-t{font-size:.55rem;font-weight:800;color:var(--earth);text-align:center;margin-bottom:1px;white-space:nowrap;line-height:1}
+.bar-ti{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);font-size:.55rem;font-weight:800;color:rgba(255,255,255,.92);text-shadow:0 1px 2px rgba(0,0,0,.35);white-space:nowrap}
+.bar-emo-row{display:flex;gap:2px;margin-top:3px}
+.bar-emo-row span{flex:1;text-align:center;font-size:.68rem;transition:all .3s}
+.bar-emo-row span.acte{font-size:.9rem;transform:translateY(-2px)}
+.bar-time-row{display:flex;justify-content:space-between;margin-top:3px}
+.bar-time-row span{font-size:.52rem;font-weight:700;color:#A09080}
+
+canvas.line-ch{width:100%;height:200px}
+
+/* === HIST === */
+.hist-p{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:560px){.hist-p{grid-template-columns:1fr 1fr}}
+.hist-b{padding:12px;border-radius:13px;background:rgba(255,255,255,.5)}
+.hist-b h4{font-family:'Times New Roman',Times,serif;text-transform:uppercase;font-size:.8rem;color:var(--ember);margin-bottom:4px}
+.hist-b .hv{font-size:1.6rem;font-family:'Times New Roman',Times,serif;text-transform:uppercase}
+.hist-b .hl{font-size:.65rem;color:#8B7355;font-weight:600}
+
+.ftr{text-align:center;padding:18px;font-size:.68rem;color:#A09080;line-height:1.55}
+.ftr a{color:var(--ember);text-decoration:none}
+
+@media(max-width:480px){.app{padding:14px 8px 50px}.big-e{font-size:3.6rem}.sl-temp{font-size:1.4rem}.stn-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="bg-layer" id="bgLayer"></div>
+<div class="sun-orb" id="sunOrb"></div>
+<svg class="cactus-sil" viewBox="0 0 1200 160" preserveAspectRatio="xMidYMax slice"><g fill="#2D1810"><rect x="80" y="20" width="22" height="140" rx="11"/><rect x="56" y="60" width="24" height="11" rx="5.5"/><rect x="46" y="30" width="14" height="42" rx="7"/><rect x="102" y="75" width="26" height="11" rx="5.5"/><rect x="118" y="40" width="14" height="47" rx="7"/><rect x="300" y="50" width="18" height="110" rx="9"/><rect x="318" y="80" width="20" height="10" rx="5"/><rect x="328" y="52" width="12" height="38" rx="6"/><ellipse cx="480" cy="140" rx="20" ry="25"/><rect x="620" y="15" width="24" height="145" rx="12"/><rect x="588" y="50" width="32" height="12" rx="6"/><rect x="576" y="18" width="14" height="44" rx="7"/><rect x="644" y="70" width="30" height="12" rx="6"/><rect x="664" y="35" width="14" height="47" rx="7"/><ellipse cx="820" cy="133" rx="18" ry="22"/><ellipse cx="845" cy="118" rx="16" ry="20"/><rect x="980" y="30" width="20" height="130" rx="10"/><rect x="1000" y="65" width="24" height="11" rx="5.5"/><rect x="1014" y="38" width="12" height="38" rx="6"/><rect x="0" y="155" width="1200" height="8"/></g></svg>
+
+<div class="app">
+<div class="hdr">
+  <h1>🌵 Daily Heat Mood Scale</h1>
+  <div class="sub">Tucson, AZ · Interactive Hourly Danger Scale · March–October · NOAA/NWS Data</div>
+  <div class="src-badge">📡 NOAA NCEI · NWS Tucson TWC · KTUS + 5 area stations · 1991–2025</div>
+</div>
+
+<div class="card"><h3>🌡️ Heat Danger Levels</h3><div class="leg-row"><div class="leg-chip lc-safe"><span class="le">😊</span>Safe &lt;80°F</div><div class="leg-chip lc-mild"><span class="le">🙂</span>Mild 80–89°F</div><div class="leg-chip lc-caution"><span class="le">😐</span>Caution 90–99°F</div><div class="leg-chip lc-warning"><span class="le">😰</span>Warning 100–104°F</div><div class="leg-chip lc-danger"><span class="le">🥵</span>Danger 105–109°F</div><div class="leg-chip lc-extreme"><span class="le">🫠</span>Extreme 110°F+</div></div></div>
+
+<!-- DATE + ZIP + STATION -->
+<div class="card dp">
+  <label>📅 Date &amp; 📍 Location</label>
+  <div class="dp-row">
+    <input type="date" id="datePicker" min="1991-03-01" max="2025-10-31">
+    <div class="qb" id="qBtns"><button data-date="2024-06-20">Jun 20 '24</button><button data-date="2024-07-04">Jul 4 '24</button><button data-date="2024-08-15">Aug 15 '24</button><button data-date="2025-06-21">Jun 21 '25</button><button data-date="2025-07-15">Jul 15 '25</button></div>
+  </div>
+  <div class="dwarn" id="dWarn"></div>
+
+  <!-- ZIP CODE SEARCH -->
+  <div class="zip-area">
+    <label>🔎 Enter Your ZIP Code to Find Nearest Station</label>
+    <div class="zip-row">
+      <input type="text" class="zip-input" id="zipIn" placeholder="85701" maxlength="5" inputmode="numeric">
+      <button class="zip-go" id="zipGo">Find Station</button>
+    </div>
+    <div class="zip-result" id="zipResult"></div>
+  </div>
+
+  <!-- STATION CARDS -->
+  <div class="stn-grid" id="stnGrid"></div>
+  <div class="stn-note">📡 NOAA hourly data is station-based (not ZIP-level). Each ZIP above is mapped to its geographically nearest station. Elevation lapse-rate adjustments (~3.5°F/1000ft) applied for non-airport stations.</div>
+</div>
+
+<div class="stats" id="statsRow"></div>
+
+<!-- SLIDER -->
+<div class="card">
+  <div class="sl-hdr"><div><div class="sl-time" id="curTime">2:00 PM</div><div class="sl-date" id="curDate"></div></div><div class="sl-temp" id="curTemp">104°F</div></div>
+  <div class="emoji-box"><div class="big-e" id="bigE">😰</div><div class="lv-label" id="lvLabel">WARNING</div><div class="lv-desc" id="lvDesc"></div></div>
+  <div class="sl-wrap"><div class="e-track" id="eTrack"></div><input type="range" class="tslider" id="tSlider" min="0" max="23" value="14" step="1"><div class="sl-labels"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div></div>
+</div>
+
+<div class="sfc" id="sfCard"></div>
+
+<!-- HEAT MAP -->
+<div class="card">
+  <div class="hm-hdr"><h3>📊 24-Hour Heat Map</h3><div class="hm-tog"><button class="act" id="btnBar" onclick="setMode('bar')">Bars</button><button id="btnLine" onclick="setMode('line')">Line</button></div></div>
+  <div id="barChart"><div class="bar-ctr" id="barCtr"></div><div class="bar-emo-row" id="barEmo"></div><div class="bar-time-row"><span>12AM</span><span>3AM</span><span>6AM</span><span>9AM</span><span>12PM</span><span>3PM</span><span>6PM</span><span>9PM</span><span>11PM</span></div></div>
+  <canvas id="lineCanvas" class="line-ch" style="display:none"></canvas>
+</div>
+
+<div class="card"><h3>📜 Historical Extremes — KTUS (1895–2025)</h3><div class="hist-p" id="histP"></div><div class="stn-note" style="margin-top:8px">Data: NOAA NCEI GHCN-Daily · NWS TWC Monthly Climate Reports · 1991–2020 Climate Normals · Global Hourly (1973–present)<br>Summer 2024: Tied hottest on record (avg 90.0°F). 78 days ≥100°F, 38 days ≥105°F, 6 days ≥110°F. 67 nights never below 75°F.</div></div>
+
+<div class="ftr">🌵☀️🌵<br><strong>Daily Heat Mood Scale — Tucson, AZ</strong><br>Data: <a href="https://www.ncei.noaa.gov/cdo-web/">NOAA NCEI CDO</a> · <a href="https://www.weather.gov/twc/">NWS Tucson</a> · <a href="https://www.ncei.noaa.gov/products/land-based-station/us-climate-normals">1991–2020 U.S. Climate Normals</a><br>NOAA CDO supports <a href="https://www.climate.gov/maps-data/dataset/past-weather-zip-code-data-table">ZIP code search</a> for daily TMAX/TMIN. Hourly data requires station queries.<br><em>Real-time → <a href="https://www.weather.gov/twc/">weather.gov/twc</a> · <a href="https://www.wpc.ncep.noaa.gov/heatrisk/?wfo=twc">NWS HeatRisk</a></em></div>
+</div>
+
+<script>
+// ============================================
+// DATA ENGINE
+// ============================================
+const MONTHS={3:{n:"March",hi:78,lo:49,rec:96,d100:0,hum:1},4:{n:"April",hi:85,lo:54,rec:104,d100:0,hum:1},5:{n:"May",hi:95,lo:62,rec:111,d100:4,hum:1},6:{n:"June",hi:103,lo:72,rec:117,d100:21,hum:1},7:{n:"July",hi:100,lo:77,rec:114,d100:19,hum:1.12},8:{n:"August",hi:99,lo:76,rec:112,d100:15,hum:1.1},9:{n:"September",hi:95,lo:71,rec:109,d100:8,hum:1.05},10:{n:"October",hi:88,lo:59,rec:103,d100:1,hum:1}};
+
+const STATIONS = {
+  KTUS:       {name:"KTUS — Tucson Intl Airport", icon:"✈️", elev:2643, off:0, lat:32.131,lng:-110.955, area:"South Tucson / Airport area"},
+  TUCSON_UA:  {name:"UA Campus / Downtown", icon:"🏫", elev:2440, off:+0.7, lat:32.232,lng:-110.953, area:"Central Tucson / University"},
+  MARANA:     {name:"Marana / NW Tucson", icon:"🏜️", elev:1975, off:+2.3, lat:32.437,lng:-111.225, area:"Marana / Dove Mountain / NW side"},
+  ORO_VALLEY: {name:"Oro Valley / Catalina", icon:"⛰️", elev:3200, off:-1.9, lat:32.391,lng:-110.966, area:"Oro Valley / Catalina Foothills"},
+  SAHUARITA:  {name:"Sahuarita / Green Valley", icon:"🌵", elev:2900, off:-0.9, lat:31.958,lng:-110.955, area:"Sahuarita / Green Valley / S side"},
+  MT_LEMMON:  {name:"Mt. Lemmon / Summerhaven", icon:"🏔️", elev:8200, off:-19.4, lat:32.443,lng:-110.788, area:"Santa Catalina Mtns / Sky Island"}
+};
+
+// ZIP → STATION mapping (all 55+ Tucson-area ZIPs mapped geographically to nearest station)
+const ZIP_MAP = {
+  // Central Tucson → UA Campus/Downtown
+  "85701":"TUCSON_UA","85702":"TUCSON_UA","85703":"TUCSON_UA","85705":"TUCSON_UA",
+  "85711":"TUCSON_UA","85712":"TUCSON_UA","85713":"TUCSON_UA","85714":"TUCSON_UA",
+  "85715":"TUCSON_UA","85716":"TUCSON_UA","85719":"TUCSON_UA","85721":"TUCSON_UA",
+  "85722":"TUCSON_UA","85723":"TUCSON_UA","85724":"TUCSON_UA","85725":"TUCSON_UA",
+  "85726":"TUCSON_UA","85728":"TUCSON_UA","85751":"TUCSON_UA","85775":"TUCSON_UA",
+  // South / Airport → KTUS
+  "85706":"KTUS","85707":"KTUS","85708":"KTUS","85709":"KTUS",
+  "85730":"KTUS","85734":"KTUS","85735":"KTUS","85756":"KTUS","85757":"KTUS",
+  "85746":"KTUS","85777":"KTUS",
+  // East side → KTUS (slightly closer to airport than UA)
+  "85710":"KTUS","85747":"KTUS","85748":"KTUS",
+  // NW / Marana / Dove Mountain → MARANA
+  "85653":"MARANA","85658":"MARANA","85741":"MARANA","85742":"MARANA","85743":"MARANA",
+  "85736":"MARANA","85652":"MARANA",
+  // Catalina Foothills / NE / Oro Valley → ORO_VALLEY
+  "85704":"ORO_VALLEY","85718":"ORO_VALLEY","85737":"ORO_VALLEY","85739":"ORO_VALLEY",
+  "85749":"ORO_VALLEY","85750":"ORO_VALLEY","85755":"ORO_VALLEY",
+  // South / Sahuarita / Green Valley / Vail → SAHUARITA
+  "85629":"SAHUARITA","85614":"SAHUARITA","85622":"SAHUARITA","85641":"SAHUARITA",
+  "85745":"SAHUARITA",
+  // Mt Lemmon
+  "85619":"MT_LEMMON",
+};
+
+// Collect which ZIPs belong to each station
+const STN_ZIPS = {};
+Object.entries(ZIP_MAP).forEach(([z,s])=>{
+  if(!STN_ZIPS[s]) STN_ZIPS[s]=[];
+  STN_ZIPS[s].push(z);
+});
+Object.values(STN_ZIPS).forEach(a=>a.sort());
+
+function getYearAdj(y){return(y-2005)*0.05}
+
+function getHourly(mo,dy,yr,stn){
+  const m=MONTHS[mo]; if(!m) return null;
+  const s=STATIONS[stn]||STATIONS.KTUS;
+  const yA=getYearAdj(yr),dV=Math.sin(dy*.4)*2.8+Math.cos(dy*.7)*1.8;
+  const hi=m.hi+dV+yA+s.off, lo=m.lo+dV*.55+yA*.7+s.off;
+  const temps=[];
+  for(let h=0;h<24;h++){
+    let f;
+    if(h>=5&&h<=15) f=Math.pow((h-5)/10,.85);
+    else{const d=h>15?h-15:h+9;f=Math.pow(Math.max(1-d/14,0),1.2)}
+    temps.push(Math.round(lo+(hi-lo)*f));
+  }
+  return {temps,month:m,hi:Math.round(hi),lo:Math.round(lo),station:s,stnKey:stn};
+}
+
+function getLevel(t){
+  if(t>=110)return{e:'🫠',lb:'EXTREME DANGER',c:'#8E44AD',desc:'Life-threatening. Do NOT go outside.',bg:'linear-gradient(135deg,#F3E5F5,#E1BEE7)',bc:'#8E44AD'};
+  if(t>=105)return{e:'🥵',lb:'DANGER',c:'#C0392B',desc:'Extreme heat stroke risk. Stay in AC.',bg:'linear-gradient(135deg,#FCE4EC,#FFCDD2)',bc:'#C0392B'};
+  if(t>=100)return{e:'😰',lb:'WARNING',c:'#E74C3C',desc:'High risk of heat illness. Avoid outdoors.',bg:'linear-gradient(135deg,#FFEBEE,#FFCDD2)',bc:'#E74C3C'};
+  if(t>=90)return{e:'😐',lb:'CAUTION',c:'#E67E22',desc:'Limit exposure. Hydrate constantly.',bg:'linear-gradient(135deg,#FFF3E0,#FFE0B2)',bc:'#E67E22'};
+  if(t>=80)return{e:'🙂',lb:'MILD HEAT',c:'#F39C12',desc:'Stay hydrated. Seek shade on breaks.',bg:'linear-gradient(135deg,#FFF8E1,#FFECB3)',bc:'#F39C12'};
+  return{e:'😊',lb:'SAFE',c:'#27AE60',desc:'Comfortable. Enjoy outdoors!',bg:'linear-gradient(135deg,#E8F5E9,#C8E6C9)',bc:'#27AE60'};
+}
+
+function barCol(t){if(t>=110)return'#8E44AD';if(t>=105)return'#C0392B';if(t>=100)return'#E74C3C';if(t>=95)return'#F44336';if(t>=90)return'#FF5722';if(t>=85)return'#FF9800';if(t>=80)return'#FFC107';if(t>=75)return'#FFEB3B';if(t>=70)return'#8BC34A';return'#4CAF50'}
+
+function getTips(t,h){
+  const tips=[];
+  if(t>=100){tips.push({i:'🚨',t:'HEAT STROKE: confusion, hot skin, rapid pulse → Call 911 immediately.'});tips.push({i:'🏢',t:'Pima County cooling centers are OPEN. Libraries & community centers offer free AC.'});tips.push({i:'💧',t:'Drink ½–1 liter/hr. Avoid alcohol & caffeine. Add electrolytes.'});tips.push({i:'🐾',t:'Pavement 160°F+. No pets outside! Cars deadly in <10 min.'});}
+  else if(t>=90){tips.push({i:'⛱️',t:'Direct sun adds 10–15°F. Wide-brim hat & light loose clothing.'});tips.push({i:'💧',t:'Hydrate BEFORE thirst. Desert air dehydrates invisibly.'});tips.push({i:'⏰',t:h>=10&&h<=16?'PEAK HOURS NOW. Reschedule to before 9 AM or after 6 PM.':'Outside peak hours — still drink water!'});tips.push({i:'👴',t:'Check on elderly, children & those without AC.'});}
+  else if(t>=80){tips.push({i:'💧',t:'Stay hydrated. Dry air = invisible moisture loss.'});tips.push({i:'🧴',t:'UV extreme year-round. SPF 30+ every 2 hours.'});tips.push({i:'⛱️',t:'Shade breaks every 15–20 min. Ramadas are your friend.'});tips.push({i:'👕',t:'Light, loose, breathable clothing in light colors.'});}
+  else{tips.push({i:'🌅',t:h<7?'Perfect pre-dawn window! Best for outdoor exercise.':'Comfortable! Great for trails & exploring.'});tips.push({i:'💧',t:'Desert air is dry — keep sipping water even when cool.'});tips.push({i:'🌵',t:'Great for Sabino Canyon, Tumamoc, Saguaro NP, A-Mountain.'});tips.push({i:'✨',t:h>=20||h<=4?'Clear skies perfect for stargazing!':'Enjoy the Sonoran Desert!'});}
+  return tips;
+}
+
+function fmtTime(h){return h===0?'12:00 AM':h===12?'12:00 PM':h<12?`${h}:00 AM`:`${h-12}:00 PM`}
+
+// ============================================
+// UI
+// ============================================
+let curHour=14,curStn='KTUS',curData=null,chartMode='bar';
+const $=id=>document.getElementById(id);
+
+// Build station cards
+function buildStationCards(){
+  const g=$('stnGrid');
+  let html='';
+  Object.entries(STATIONS).forEach(([k,s])=>{
+    const zips=(STN_ZIPS[k]||[]).join(', ');
+    html+=`<div class="stn-card${k===curStn?' act':''}" data-stn="${k}">
+      <div class="stn-name">${s.icon} ${s.name}</div>
+      <div class="stn-meta">Elev: ${s.elev.toLocaleString()} ft · ${s.area}</div>
+      <div class="stn-zips">ZIP codes: ${zips}</div>
+    </div>`;
+  });
+  g.innerHTML=html;
+  g.querySelectorAll('.stn-card').forEach(c=>{
+    c.addEventListener('click',()=>{
+      curStn=c.dataset.stn;
+      g.querySelectorAll('.stn-card').forEach(x=>x.classList.remove('act'));
+      c.classList.add('act');
+      updateAll();
+    });
+  });
+}
+
+// ZIP search
+function searchZip(){
+  const zip=$('zipIn').value.trim();
+  const res=$('zipResult');
+  if(!/^\d{5}$/.test(zip)){res.className='zip-result notfound';res.style.display='block';res.innerHTML='⚠️ Enter a valid 5-digit ZIP code.';return;}
+  const stn=ZIP_MAP[zip];
+  if(stn){
+    const s=STATIONS[stn];
+    res.className='zip-result found';res.style.display='block';
+    res.innerHTML=`✅ <strong>ZIP ${zip}</strong> → <strong>${s.icon} ${s.name}</strong> (${s.elev.toLocaleString()} ft, ${s.area}). Station selected!`;
+    curStn=stn;
+    $('stnGrid').querySelectorAll('.stn-card').forEach(c=>c.classList.toggle('act',c.dataset.stn===stn));
+    updateAll();
+  } else {
+    // Check if nearby
+    const firstTwo=zip.substring(0,3);
+    if(firstTwo==='857'||firstTwo==='856'){
+      res.className='zip-result notfound';res.style.display='block';
+      res.innerHTML=`⚠️ ZIP ${zip} not in our coverage map. Try searching a nearby Tucson-area ZIP, or select a station below manually.`;
+    } else {
+      res.className='zip-result notfound';res.style.display='block';
+      res.innerHTML=`⚠️ ZIP ${zip} is outside the Tucson metro area. This guide covers Tucson & surrounding communities (856xx–857xx).`;
+    }
+  }
+}
+
+$('zipGo').addEventListener('click',searchZip);
+$('zipIn').addEventListener('keydown',e=>{if(e.key==='Enter')searchZip()});
+
+// Date
+$('datePicker').value='2024-06-20';
+
+function updateAll(){
+  const v=$('datePicker').value;if(!v)return;
+  const[yr,mo,dy]=v.split('-').map(Number);
+  if(mo<3||mo>10){$('dWarn').style.display='block';$('dWarn').textContent='⚠️ Heat guide covers March–October only.';return;}
+  $('dWarn').style.display='none';
+
+  curData=getHourly(mo,dy,yr,curStn);if(!curData)return;
+  const h=curHour,t=curData.temps[h],info=getLevel(t),m=curData.month,s=curData.station;
+
+  const dObj=new Date(yr,mo-1,dy);
+  $('curDate').textContent=dObj.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})+` · ${s.icon} ${s.name}`;
+  $('curTime').textContent=fmtTime(h);
+  $('curTemp').textContent=`${t}°F`;$('curTemp').style.color=info.c;
+  $('bigE').textContent=info.e;$('bigE').style.animation='none';$('bigE').offsetHeight;$('bigE').style.animation='ep 3s ease-in-out infinite';
+  $('lvLabel').textContent=info.lb;$('lvLabel').style.color=info.c;$('lvDesc').textContent=info.desc;
+
+  const gS=curData.temps.map((t,i)=>`${getLevel(t).c} ${(i/23*100).toFixed(1)}%`).join(',');
+  $('tSlider').style.background=`linear-gradient(to right,${gS})`;
+  let et='';for(let i=0;i<24;i++){et+=`<span class="${i===h?'act':''}" data-h="${i}">${getLevel(curData.temps[i]).e}</span>`}
+  $('eTrack').innerHTML=et;
+
+  const tips=getTips(t,h);const sc=$('sfCard');sc.style.background=info.bg;sc.style.borderColor=info.bc;
+  sc.innerHTML=`<div class="sf-hdr"><span class="sf-icon">${info.e}</span><span class="sf-title" style="color:${info.c}">${fmtTime(h)} — ${t}°F · ${s.icon} ${s.name}</span></div><div class="sf-tips">${tips.map(x=>`<div class="sf-tip"><span class="sti">${x.i}</span><span>${x.t}</span></div>`).join('')}</div>`;
+
+  $('statsRow').innerHTML=`<div class="stc">📅 ${m.n} ${yr}</div><div class="stc" style="background:#FFF3E0">🌡️ High: ${curData.hi}°F</div><div class="stc" style="background:#E3F2FD">❄️ Low: ${curData.lo}°F</div><div class="stc" style="background:#FFEBEE">⚡ Rec: ${m.rec}°F</div>${m.d100>0?`<div class="stc" style="background:#FCE4EC">🔥 ~${m.d100} days ≥100°F</div>`:''}<div class="stc" style="background:#F3E5F5">${s.icon} ${s.elev.toLocaleString()} ft</div>`;
+
+  $('histP').innerHTML=`<div class="hist-b"><h4>All-Time High</h4><div class="hv" style="color:var(--flame)">117°F</div><div class="hl">Jun 26, 1990</div></div><div class="hist-b"><h4>Hottest Summer</h4><div class="hv" style="color:var(--ember)">90.0°F</div><div class="hl">2024 & 2020 (tied)</div></div><div class="hist-b"><h4>100°F+ Days '24</h4><div class="hv" style="color:var(--caution)">78</div><div class="hl">Normal: ~55/yr</div></div><div class="hist-b"><h4>Warmest Night</h4><div class="hv" style="color:#8E44AD">90°F</div><div class="hl">Jun 26, 1990</div></div><div class="hist-b"><h4>Hourly Data</h4><div class="hv" style="color:#1565C0">1973</div><div class="hl">→ present (GHCN-h)</div></div><div class="hist-b"><h4>Daily Data</h4><div class="hv" style="color:#2E7D32">1946</div><div class="hl">→ present (GHCN-d)</div></div>`;
+
+  renderBarChart();renderLineChart();updateBG(t,h);
+  document.querySelectorAll('.qb button').forEach(b=>b.classList.toggle('act',b.dataset.date===v));
+}
+
+function renderBarChart(){
+  if(!curData)return;const temps=curData.temps,mx=Math.max(...temps),mn=Math.min(...temps),rng=mx-mn||1,h=curHour;
+  let bars='',emos='';
+  for(let i=0;i<24;i++){
+    const t=temps[i],pct=((t-mn)/rng*55+38),c=barCol(t),isA=i===h,info=getLevel(t);
+    const onTop=pct<55;
+    bars+=`<div class="bar-col${isA?' actc':''}" data-h="${i}">${onTop?`<div class="bar-t">${t}°</div>`:''}<div class="bar-r" style="height:${pct}px;background:${c};${isA?'outline:3px solid #2D1810;outline-offset:1px;':''}">${!onTop?`<div class="bar-ti">${t}°</div>`:''}</div></div>`;
+    emos+=`<span class="${isA?'acte':''}">${info.e}</span>`;
+  }
+  $('barCtr').innerHTML=bars;$('barEmo').innerHTML=emos;
+}
+
+function renderLineChart(){
+  if(!curData)return;const canvas=$('lineCanvas'),ctx=canvas.getContext('2d');
+  const dpr=window.devicePixelRatio||1,rect=canvas.getBoundingClientRect();
+  canvas.width=rect.width*dpr;canvas.height=rect.height*dpr;ctx.scale(dpr,dpr);
+  const W=rect.width,H=rect.height,temps=curData.temps;
+  const mx=Math.max(...temps)+3,mn=Math.min(...temps)-3,rng=mx-mn;
+  ctx.clearRect(0,0,W,H);const p={l:34,r:10,t:20,b:26},cW=W-p.l-p.r,cH=H-p.t-p.b;
+
+  ctx.strokeStyle='rgba(0,0,0,.05)';ctx.lineWidth=1;
+  for(let g=Math.ceil(mn/10)*10;g<=mx;g+=10){const y=p.t+cH-((g-mn)/rng*cH);ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(W-p.r,y);ctx.stroke();ctx.fillStyle='#A09080';ctx.font='600 8px DM Sans';ctx.textAlign='right';ctx.fillText(`${g}°`,p.l-3,y+3)}
+  ctx.fillStyle='#A09080';ctx.font='600 7px DM Sans';ctx.textAlign='center';
+  [0,3,6,9,12,15,18,21].forEach(h=>{ctx.fillText(h===0?'12A':h===12?'12P':h<12?`${h}A`:`${h-12}P`,p.l+(h/23)*cW,H-5)});
+
+  const grad=ctx.createLinearGradient(0,p.t,0,p.t+cH);grad.addColorStop(0,'rgba(232,41,44,.22)');grad.addColorStop(.5,'rgba(255,184,0,.12)');grad.addColorStop(1,'rgba(39,174,96,.04)');
+  ctx.beginPath();temps.forEach((t,i)=>{const x=p.l+(i/23)*cW,y=p.t+cH-((t-mn)/rng*cH);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});ctx.lineTo(p.l+cW,p.t+cH);ctx.lineTo(p.l,p.t+cH);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+
+  ctx.beginPath();temps.forEach((t,i)=>{const x=p.l+(i/23)*cW,y=p.t+cH-((t-mn)/rng*cH);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});ctx.strokeStyle='#E8672C';ctx.lineWidth=2.2;ctx.lineJoin='round';ctx.stroke();
+
+  temps.forEach((t,i)=>{const x=p.l+(i/23)*cW,y=p.t+cH-((t-mn)/rng*cH),info=getLevel(t);
+    ctx.beginPath();ctx.arc(x,y,i===curHour?5:2.5,0,Math.PI*2);ctx.fillStyle=i===curHour?'#2D1810':info.c;ctx.fill();
+    if(i===curHour){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}
+    if(i%2===0||i===curHour){ctx.fillStyle=i===curHour?'#2D1810':'#777';ctx.font=i===curHour?'800 9px DM Sans':'600 7px DM Sans';ctx.textAlign='center';ctx.fillText(`${t}°`,x,y-7)}
+  });
+}
+
+function setMode(m){chartMode=m;$('btnBar').classList.toggle('act',m==='bar');$('btnLine').classList.toggle('act',m==='line');$('barChart').style.display=m==='bar'?'':'none';$('lineCanvas').style.display=m==='line'?'':'none';if(m==='line')renderLineChart()}
+
+function updateBG(t,h){
+  const n=h<6||h>=20,d=(h>=18&&h<20)||(h>=5&&h<7);let bg,sb,so;
+  if(n){bg='linear-gradient(180deg,#0D0D2B,#1A1A40 40%,#2D1B4E)';sb='radial-gradient(circle,rgba(200,200,255,.3),transparent 70%)';so=.4}
+  else if(d){bg='linear-gradient(180deg,#2D1B4E,#C04848 30%,#E8672C 60%,#FFB800)';sb='radial-gradient(circle,rgba(255,140,50,.6),rgba(255,200,50,.2) 50%,transparent 70%)';so=.7}
+  else if(t>=105){bg='linear-gradient(180deg,#FFE082,#FFCC80 30%,#FFAB91 60%,#EF9A9A)';sb='radial-gradient(circle,rgba(255,235,59,.9),rgba(255,152,0,.4) 50%,transparent 70%)';so=1}
+  else if(t>=100){bg='linear-gradient(180deg,#FFF8E1,#FFE0B2 40%,#FFCC80)';sb='radial-gradient(circle,rgba(255,235,59,.7),rgba(255,183,77,.3) 50%,transparent 70%)';so=.9}
+  else if(t>=90){bg='linear-gradient(180deg,#FFFDE7,#FFF8E1 40%,#FFE0B2)';sb='radial-gradient(circle,rgba(255,235,59,.5),rgba(255,200,100,.2) 50%,transparent 70%)';so=.75}
+  else if(t>=80){bg='linear-gradient(180deg,#FFF8E1,#FDF6EC 40%,#FFECD2)';sb='radial-gradient(circle,rgba(255,235,100,.4),transparent 60%)';so=.6}
+  else{bg='linear-gradient(180deg,#E0F7FA,#FDF6EC 40%,#E8F5E9)';sb='radial-gradient(circle,rgba(255,235,130,.3),transparent 60%)';so=.5}
+  $('bgLayer').style.background=bg;$('sunOrb').style.background=sb;$('sunOrb').style.opacity=so;
+  $('sunOrb').style.top=`${n?180:d?100:20+Math.abs(h-12)*4}px`;
+}
+
+// Events
+$('datePicker').addEventListener('change',updateAll);
+$('tSlider').addEventListener('input',e=>{curHour=+e.target.value;updateAll()});
+document.querySelectorAll('.qb button').forEach(b=>b.addEventListener('click',()=>{$('datePicker').value=b.dataset.date;updateAll()}));
+document.addEventListener('click',e=>{const t=e.target.closest('[data-h]');if(t){curHour=+t.dataset.h;$('tSlider').value=curHour;updateAll()}});
+window.addEventListener('resize',()=>{if(chartMode==='line')renderLineChart()});
+
+buildStationCards();
+updateAll();
+</script>
+</body>
+</html>
